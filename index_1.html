@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mineral Valuation Tool</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; color: #1a1a1a; padding: 2rem 1.5rem; max-width: 720px; margin: 0 auto; }
+  .mv-label { font-size: 13px; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .mv-header p { font-size: 15px; color: #555; margin: 4px 0 1.5rem; line-height: 1.6; }
+  .mv-big-val { font-size: 42px; font-weight: 500; color: #1a1a1a; line-height: 1; margin-bottom: 1.25rem; }
+  .slider-wrap { position: relative; padding: 22px 0 0; }
+  #income-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: linear-gradient(to right, #2C2C2A var(--pct, 2%), #D3D1C7 var(--pct, 2%)); outline: none; cursor: pointer; }
+  #income-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 44px; height: 56px;
+    background: transparent; border: none; cursor: grab;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 56'%3E%3Cellipse cx='22' cy='8' rx='18' ry='6' fill='%23555'/%3E%3Cellipse cx='22' cy='8' rx='14' ry='4' fill='%23888'/%3E%3Crect x='4' y='8' width='36' height='38' fill='%231a1a1a'/%3E%3Crect x='4' y='14' width='36' height='5' fill='%23666' opacity='0.7'/%3E%3Crect x='4' y='36' width='36' height='5' fill='%23666' opacity='0.7'/%3E%3Cellipse cx='22' cy='46' rx='18' ry='6' fill='%23333'/%3E%3Cellipse cx='22' cy='46' rx='14' ry='4' fill='%23555'/%3E%3Cellipse cx='22' cy='8' rx='18' ry='6' fill='%23444' opacity='0.6'/%3E%3Crect x='4' y='8' width='4' height='38' fill='%23111' opacity='0.4'/%3E%3Crect x='36' y='8' width='4' height='38' fill='%23888' opacity='0.2'/%3E%3C/svg%3E");
+    background-size: 44px 56px; background-repeat: no-repeat; background-position: center;
+    margin-top: -25px;
+  }
+  #income-slider::-moz-range-thumb {
+    width: 44px; height: 56px;
+    background: transparent; border: none; cursor: grab;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 56'%3E%3Cellipse cx='22' cy='8' rx='18' ry='6' fill='%23555'/%3E%3Cellipse cx='22' cy='8' rx='14' ry='4' fill='%23888'/%3E%3Crect x='4' y='8' width='36' height='38' fill='%231a1a1a'/%3E%3Crect x='4' y='14' width='36' height='5' fill='%23666' opacity='0.7'/%3E%3Crect x='4' y='36' width='36' height='5' fill='%23666' opacity='0.7'/%3E%3Cellipse cx='22' cy='46' rx='18' ry='6' fill='%23333'/%3E%3Cellipse cx='22' cy='46' rx='14' ry='4' fill='%23555'/%3E%3Cellipse cx='22' cy='8' rx='18' ry='6' fill='%23444' opacity='0.6'/%3E%3Crect x='4' y='8' width='4' height='38' fill='%23111' opacity='0.4'/%3E%3Crect x='36' y='8' width='4' height='38' fill='%23888' opacity='0.2'/%3E%3C/svg%3E");
+    background-size: 44px 56px; background-repeat: no-repeat; background-position: center;
+  }
+  #income-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; }
+  #income-slider::-moz-range-track { height: 6px; border-radius: 99px; background: #D3D1C7; }
+  #income-slider::-moz-range-progress { height: 6px; border-radius: 99px; background: #2C2C2A; }
+  .slider-ticks { display: flex; justify-content: space-between; margin-top: 6px; margin-bottom: 1.75rem; }
+  .slider-ticks span { font-size: 12px; color: #aaa; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 1.25rem 1.25rem 1rem; }
+  .card-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 99px; margin-bottom: 10px; }
+  .tag-low { background: #E1F5EE; color: #0F6E56; }
+  .tag-high { background: #E6F1FB; color: #185FA5; }
+  .card-amount { font-size: 28px; font-weight: 500; color: #1a1a1a; margin: 0 0 4px; }
+  .card-sub { font-size: 13px; color: #666; }
+  .card-mult { font-size: 12px; color: #aaa; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f0f0f0; }
+  .range-bar-wrap { margin: 0 0 1.75rem; }
+  .range-bar-labels { display: flex; justify-content: space-between; font-size: 12px; color: #aaa; margin-bottom: 6px; }
+  .range-bar { height: 8px; background: #f0f0f0; border-radius: 99px; position: relative; }
+  .range-fill { position: absolute; left: 0; top: 0; height: 8px; border-radius: 99px; background: #1D9E75; transition: width 0.05s; }
+  .range-dot { position: absolute; top: 50%; width: 14px; height: 14px; background: #185FA5; border: 2px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); transition: left 0.05s; }
+  .divider { border: none; border-top: 1px solid #f0f0f0; margin: 1.5rem 0; }
+  .info-block { margin-bottom: 1.25rem; }
+  .info-title { font-size: 14px; font-weight: 500; color: #1a1a1a; margin: 0 0 4px; display: flex; align-items: center; gap: 6px; }
+  .info-body { font-size: 13px; color: #666; line-height: 1.65; }
+  .info-body strong { font-weight: 500; color: #1a1a1a; }
+  .cta-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; background: #0F6E56; color: #E1F5EE; border: none; border-radius: 12px; font-size: 16px; font-weight: 500; cursor: pointer; margin: 1.5rem 0 0; transition: background 0.15s; }
+  .cta-btn:hover { background: #085041; }
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; padding: 1.5rem; z-index: 100; }
+  .overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 12px; border: 1px solid #e5e5e5; padding: 1.75rem; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.25rem; }
+  .modal-title { font-size: 18px; font-weight: 500; color: #1a1a1a; margin: 0; }
+  .modal-sub { font-size: 13px; color: #666; margin: 4px 0 0; }
+  .close-btn { background: none; border: none; cursor: pointer; color: #aaa; font-size: 22px; padding: 0; line-height: 1; }
+  .close-btn:hover { color: #1a1a1a; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 12px; font-weight: 500; color: #666; text-transform: uppercase; letter-spacing: 0.05em; }
+  .form-group input, .form-group select, .form-group textarea { font-size: 14px; padding: 8px 10px; border-radius: 8px; border: 1px solid #ddd; background: #fff; color: #1a1a1a; width: 100%; font-family: inherit; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #1D9E75; box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .section-label { grid-column: 1 / -1; font-size: 11px; font-weight: 500; color: #aaa; text-transform: uppercase; letter-spacing: 0.08em; padding-top: 8px; border-top: 1px solid #f0f0f0; margin-top: 4px; }
+  .prefill-note { grid-column: 1 / -1; font-size: 12px; color: #aaa; background: #f8f8f8; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 6px; }
+  .submit-btn { width: 100%; padding: 12px; background: #0F6E56; color: #E1F5EE; border: none; border-radius: 12px; font-size: 15px; font-weight: 500; cursor: pointer; margin-top: 1.25rem; font-family: inherit; transition: background 0.15s; }
+  .submit-btn:hover { background: #085041; }
+  .submit-btn:disabled { background: #aaa; cursor: not-allowed; }
+  .error-msg { grid-column: 1 / -1; font-size: 13px; color: #c0392b; background: #fdf0f0; border-radius: 8px; padding: 8px 12px; display: none; }
+  .success-msg { text-align: center; padding: 2rem 1rem; }
+  .success-msg .check { font-size: 40px; color: #1D9E75; margin-bottom: 12px; }
+  .success-msg h3 { font-size: 18px; font-weight: 500; margin: 0 0 8px; }
+  .success-msg p { font-size: 14px; color: #666; }
+</style>
+</head>
+<body>
+
+<div class="mv-header">
+  <p>Drag the barrel to enter your average monthly income, net of expenses, from your mineral interest:</p>
+</div>
+
+<div class="mv-label">Monthly income</div>
+<div class="mv-big-val" id="big-val">$1,000</div>
+
+<div class="slider-wrap">
+  <input type="range" id="income-slider" min="0" max="50000" step="100" value="1000" aria-label="Monthly income">
+</div>
+<div class="slider-ticks">
+  <span>$0</span><span>$12,500</span><span>$25,000</span><span>$37,500</span><span>$50,000</span>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-tag tag-low"><i class="ti ti-trending-down"></i> Low estimate</div>
+    <div class="card-amount" id="low-val">$36,000</div>
+    <div class="card-sub">Conservative market value</div>
+    <div class="card-mult">3 yrs × annual income</div>
+  </div>
+  <div class="card">
+    <div class="card-tag tag-high"><i class="ti ti-trending-up"></i> High estimate</div>
+    <div class="card-amount" id="high-val">$72,000</div>
+    <div class="card-sub">Optimistic market value</div>
+    <div class="card-mult">6 yrs × annual income</div>
+  </div>
+</div>
+
+<div class="mv-label">Estimated value range</div>
+<div class="range-bar-wrap">
+  <div class="range-bar-labels">
+    <span id="bar-low-lbl">$36,000</span>
+    <span id="bar-high-lbl">$72,000</span>
+  </div>
+  <div class="range-bar">
+    <div class="range-fill" id="range-fill" style="width:2%"></div>
+    <div class="range-dot" id="range-dot" style="left:2%"></div>
+  </div>
+  <div style="display:flex;justify-content:center;margin-top:8px;">
+    <span style="font-size:12px;color:#aaa">midpoint <strong id="mid-val" style="color:#555">$54,000</strong></span>
+  </div>
+</div>
+
+<hr class="divider">
+
+<div class="info-block">
+  <p class="info-title"><i class="ti ti-alert-circle" style="color:#BA7517"></i> Disclaimer</p>
+  <p class="info-body">This calculator provides an <strong>estimate only</strong>. Market value depends on many factors including buyer competition, operator quality, future upside, interest type, decline rate, and estimated remaining reserves.</p>
+</div>
+
+<div class="info-block">
+  <p class="info-title"><i class="ti ti-cash" style="color:#185FA5"></i> Cash flow value</p>
+  <p class="info-body">This tool estimates the cash-flow value of producing royalties based on past income. It does <strong>NOT</strong> account for potential upside from future drilling, undeveloped locations, re-completions, or an increase in oil and gas prices.</p>
+</div>
+
+<button class="cta-btn" id="open-form-btn">
+  <i class="ti ti-file-text"></i> Get a free quote
+</button>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div id="form-content">
+      <div class="modal-header">
+        <div>
+          <p class="modal-title">Get a free quote</p>
+          <p class="modal-sub">We'll reach out with a detailed valuation of your mineral interest.</p>
+        </div>
+        <button class="close-btn" id="close-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="form-grid">
+        <div class="section-label">Contact information</div>
+        <div class="form-group">
+          <label for="f-fname">First name</label>
+          <input type="text" id="f-fname" placeholder="Jane">
+        </div>
+        <div class="form-group">
+          <label for="f-lname">Last name</label>
+          <input type="text" id="f-lname" placeholder="Smith">
+        </div>
+        <div class="form-group">
+          <label for="f-email">Email</label>
+          <input type="email" id="f-email" placeholder="jane@example.com">
+        </div>
+        <div class="form-group">
+          <label for="f-phone">Phone</label>
+          <input type="tel" id="f-phone" placeholder="(555) 000-0000">
+        </div>
+        <div class="section-label">Property details</div>
+        <div class="form-group">
+          <label for="f-state">State</label>
+          <select id="f-state">
+            <option value="">Select state…</option>
+            <option>Texas</option><option>Oklahoma</option><option>New Mexico</option>
+            <option>Colorado</option><option>Wyoming</option><option>North Dakota</option>
+            <option>Louisiana</option><option>West Virginia</option><option>Pennsylvania</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-county">County</label>
+          <input type="text" id="f-county" placeholder="e.g. Permian">
+        </div>
+        <div class="form-group full">
+          <label for="f-interest">Interest type</label>
+          <select id="f-interest">
+            <option value="">Select…</option>
+            <option>Mineral rights</option>
+            <option>Royalty interest</option>
+            <option>Overriding royalty</option>
+            <option>Working interest</option>
+            <option>Not sure</option>
+          </select>
+        </div>
+        <div class="section-label">Income details</div>
+        <div class="prefill-note">
+          <i class="ti ti-sparkles" style="color:#1D9E75"></i>
+          Pre-filled from your calculator estimate
+        </div>
+        <div class="form-group full">
+          <label for="f-monthly">Avg. monthly income</label>
+          <input type="text" id="f-monthly" placeholder="$1,000">
+        </div>
+        <div class="section-label">Additional notes</div>
+        <div class="form-group full">
+          <label for="f-notes">Anything else we should know?</label>
+          <textarea id="f-notes" placeholder="e.g. Recent drilling activity, lease expiration dates, multiple properties…"></textarea>
+        </div>
+        <div class="error-msg" id="error-msg"></div>
+      </div>
+      <button class="submit-btn" id="submit-btn">Submit request</button>
+    </div>
+    <div id="success-content" style="display:none">
+      <div class="success-msg">
+        <div class="check"><i class="ti ti-circle-check"></i></div>
+        <h3>Request received!</h3>
+        <p>Thanks for reaching out. A Certified Valuation Analyst will be in touch within 1–2 business days.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const FORMSPREE = 'https://formspree.io/f/xlgkagnr';
+  const slider = document.getElementById('income-slider');
+
+  function fmt(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+
+  function update() {
+    const m = parseInt(slider.value);
+    const pct = m / 50000;
+    slider.style.setProperty('--pct', Math.max(pct * 100, 0).toFixed(1) + '%');
+    document.getElementById('big-val').textContent = fmt(m);
+    const annual = m * 12;
+    const low = annual * 3, high = annual * 6;
+    document.getElementById('low-val').textContent = fmt(low);
+    document.getElementById('high-val').textContent = fmt(high);
+    document.getElementById('bar-low-lbl').textContent = fmt(low);
+    document.getElementById('bar-high-lbl').textContent = fmt(high);
+    document.getElementById('mid-val').textContent = fmt((low + high) / 2);
+    const bp = Math.max(pct * 100, 1);
+    document.getElementById('range-fill').style.width = bp + '%';
+    document.getElementById('range-dot').style.left = bp + '%';
+    const fi = document.getElementById('f-monthly');
+    if (fi) fi.value = '$' + m.toLocaleString('en-US');
+  }
+
+  slider.addEventListener('input', update);
+  update();
+
+  document.getElementById('open-form-btn').addEventListener('click', function() {
+    document.getElementById('overlay').classList.add('open');
+    document.getElementById('f-monthly').value = '$' + parseInt(slider.value).toLocaleString('en-US');
+  });
+
+  document.getElementById('close-btn').addEventListener('click', function() {
+    document.getElementById('overlay').classList.remove('open');
+  });
+
+  document.getElementById('overlay').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+
+  document.getElementById('submit-btn').addEventListener('click', async function() {
+    const btn = this;
+    const errorMsg = document.getElementById('error-msg');
+    errorMsg.style.display = 'none';
+    const data = {
+      'First name': document.getElementById('f-fname').value,
+      'Last name': document.getElementById('f-lname').value,
+      'Email': document.getElementById('f-email').value,
+      'Phone': document.getElementById('f-phone').value,
+      'State': document.getElementById('f-state').value,
+      'County': document.getElementById('f-county').value,
+      'Interest type': document.getElementById('f-interest').value,
+      'Avg. monthly income': document.getElementById('f-monthly').value,
+      'Notes': document.getElementById('f-notes').value,
+    };
+    if (!data['Email']) {
+      errorMsg.textContent = 'Please enter your email address.';
+      errorMsg.style.display = 'block';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    try {
+      const res = await fetch(FORMSPREE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (res.ok) {
+        document.getElementById('form-content').style.display = 'none';
+        document.getElementById('success-content').style.display = 'block';
+      } else { throw new Error(); }
+    } catch(e) {
+      errorMsg.textContent = 'Something went wrong. Please try again.';
+      errorMsg.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Submit request';
+    }
+  });
+</script>
+</body>
+</html>
